@@ -3,31 +3,22 @@ import { Field, Float, InputType, Int } from "type-graphql";
 @InputType()
 export class FoodIntakeInput {
   @Field(() => String)
-  foodName!: string;
+  foodItemId!: string;
+
+  @Field(() => Float)
+  quantity!: number;
+
+  @Field(() => String)
+  unit!: string;
 
   @Field(() => String)
   mealType!: string;
 
-  @Field(() => String, { nullable: true })
-  servingSize?: string | null;
-
-  @Field(() => Float)
-  calories!: number;
-
-  @Field(() => Float, { nullable: true })
-  proteinG?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  carbsG?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  fatG?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  fiberG?: number | null;
-
   @Field(() => String)
   consumedOn!: string;
+
+  @Field(() => String, { nullable: true })
+  consumedTime?: string | null;
 
   @Field(() => String, { nullable: true })
   notes?: string | null;
@@ -36,31 +27,22 @@ export class FoodIntakeInput {
 @InputType()
 export class UpdateFoodIntakeInput {
   @Field(() => String, { nullable: true })
-  foodName?: string | null;
+  foodItemId?: string | null;
+
+  @Field(() => Float, { nullable: true })
+  quantity?: number | null;
+
+  @Field(() => String, { nullable: true })
+  unit?: string | null;
 
   @Field(() => String, { nullable: true })
   mealType?: string | null;
 
   @Field(() => String, { nullable: true })
-  servingSize?: string | null;
-
-  @Field(() => Float, { nullable: true })
-  calories?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  proteinG?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  carbsG?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  fatG?: number | null;
-
-  @Field(() => Float, { nullable: true })
-  fiberG?: number | null;
+  consumedOn?: string | null;
 
   @Field(() => String, { nullable: true })
-  consumedOn?: string | null;
+  consumedTime?: string | null;
 
   @Field(() => String, { nullable: true })
   notes?: string | null;

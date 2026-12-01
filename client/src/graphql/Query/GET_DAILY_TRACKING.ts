@@ -9,12 +9,19 @@ export const GET_DAILY_TRACKING = gql`
         foodName
         mealType
         servingSize
+        foodItemId
+        quantity
+        unit
+        totalGrams
+        nutritionSource
+        isEstimated
         calories
         proteinG
         carbsG
         fatG
         fiberG
         consumedOn
+        consumedTime
         notes
       }
       waterIntakes {

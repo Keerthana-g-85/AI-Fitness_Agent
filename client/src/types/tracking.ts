@@ -8,12 +8,19 @@ export interface FoodIntake {
   foodName: string;
   mealType: string;
   servingSize?: string | null;
+  foodItemId?: string | null;
+  quantity?: number | null;
+  unit?: string | null;
+  totalGrams?: number | null;
+  nutritionSource?: string | null;
+  isEstimated: boolean;
   calories: number;
   proteinG?: number | null;
   carbsG?: number | null;
   fatG?: number | null;
   fiberG?: number | null;
   consumedOn: string;
+  consumedTime?: string | null;
   notes?: string | null;
 }
 
@@ -95,16 +102,26 @@ export interface TrackingMutationResult {
   id?: string | null;
 }
 
+export const MEAL_TYPE_OPTIONS = [
+  { value: "breakfast", label: "Breakfast" },
+  { value: "morning_snack", label: "Morning snack" },
+  { value: "lunch", label: "Lunch" },
+  { value: "evening_snack", label: "Evening snack" },
+  { value: "dinner", label: "Dinner" },
+  { value: "other", label: "Other" },
+] as const;
+
+export const formatMealType = (mealType: string): string =>
+  MEAL_TYPE_OPTIONS.find((option) => option.value === mealType)?.label ??
+  mealType.replace(/_/g, " ").replace(/^\w/, (letter) => letter.toUpperCase());
+
 export interface FoodIntakeInput {
-  foodName: string;
+  foodItemId: string;
+  quantity: number;
+  unit: string;
   mealType: string;
-  servingSize?: string | null;
-  calories: number;
-  proteinG?: number | null;
-  carbsG?: number | null;
-  fatG?: number | null;
-  fiberG?: number | null;
   consumedOn: string;
+  consumedTime?: string | null;
   notes?: string | null;
 }
 

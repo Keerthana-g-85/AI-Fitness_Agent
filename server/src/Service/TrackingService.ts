@@ -30,12 +30,20 @@ import type {
   WorkoutSessionResponse,
 } from "../Response/ProfileResponse";
 import { database } from "../database";
+import NutritionService, { NutritionError } from "../Nutrition/NutritionService";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
-const MEAL_TYPES = new Set(["breakfast", "lunch", "dinner", "snack"]);
+const MEAL_TYPES = new Set([
+  "breakfast",
+  "morning_snack",
+  "lunch",
+  "evening_snack",
+  "dinner",
+  "other",
+]);
 const WORKOUT_TYPES = new Set([
   "strength",
   "cardio",
@@ -215,12 +223,19 @@ const toFoodResponse = (food: FoodIntake): FoodIntakeResponse => ({
   foodName: food.foodName,
   mealType: food.mealType,
   servingSize: food.servingSize ?? null,
+  foodItemId: food.foodItemId ?? null,
+  quantity: toNumber(food.quantity),
+  unit: food.unit ?? null,
+  totalGrams: toNumber(food.totalGrams),
+  nutritionSource: food.nutritionSource ?? null,
+  isEstimated: food.isEstimated,
   calories: toNumber(food.calories) ?? 0,
   proteinG: toNumber(food.proteinG),
   carbsG: toNumber(food.carbsG),
   fatG: toNumber(food.fatG),
   fiberG: toNumber(food.fiberG),
   consumedOn: food.consumedOn,
+  consumedTime: food.consumedTime ?? null,
   notes: food.notes ?? null,
 });
 
@@ -684,62 +699,94 @@ export default class TrackingService {
     input: FoodIntakeInput | UpdateFoodIntakeInput,
     existing: FoodIntake | null,
   ) {
-    const foodName = text(
-      mergeRequiredText(input.foodName, existing?.foodName),
-      200,
-      "Food name",
-    );
     const mealType = mergeRequiredText(input.mealType, existing?.mealType);
 
     if (!MEAL_TYPES.has(mealType)) {
       throw new TrackingValidationError("Select a valid meal type");
     }
 
-    const calories = ensureNonNegative(
-      mergeNumber(input.calories, existing?.calories),
-      "Calories",
-      100000,
-    );
-    const proteinG = ensureOptionalNumber(
-      mergeNumber(input.proteinG, existing?.proteinG),
-      "Protein",
-      10000,
-    );
-    const carbsG = ensureOptionalNumber(
-      mergeNumber(input.carbsG, existing?.carbsG),
-      "Carbohydrates",
-      10000,
-    );
-    const fatG = ensureOptionalNumber(
-      mergeNumber(input.fatG, existing?.fatG),
-      "Fat",
-      10000,
-    );
-    const fiberG = ensureOptionalNumber(
-      mergeNumber(input.fiberG, existing?.fiberG),
-      "Fiber",
-      10000,
-    );
-
-    return {
-      foodName,
+    const metadata = {
       mealType,
-      servingSize: optionalText(
-        mergeText(input.servingSize, existing?.servingSize),
-        100,
-        "Serving size",
-      ),
-      calories: decimal(calories) ?? "0",
-      proteinG: decimal(proteinG),
-      carbsG: decimal(carbsG),
-      fatG: decimal(fatG),
-      fiberG: decimal(fiberG),
       consumedOn: ensureDate(
         mergeRequiredText(input.consumedOn, existing?.consumedOn),
         "Meal date",
       ),
+      consumedTime: ensureTime(
+        mergeText(input.consumedTime, existing?.consumedTime),
+        "Meal time",
+      ),
       notes: optionalText(mergeText(input.notes, existing?.notes), 2000, "Notes"),
     };
+
+    const shouldRecalculate =
+      !existing ||
+      input.foodItemId !== undefined ||
+      input.quantity !== undefined ||
+      input.unit !== undefined;
+
+    if (!shouldRecalculate && existing) {
+      return {
+        ...metadata,
+        foodName: existing.foodName,
+        servingSize: existing.servingSize ?? null,
+        foodItemId: existing.foodItemId ?? null,
+        quantity: existing.quantity ?? null,
+        unit: existing.unit ?? null,
+        totalGrams: existing.totalGrams ?? null,
+        nutritionSource: existing.nutritionSource ?? null,
+        isEstimated: existing.isEstimated,
+        calories: existing.calories,
+        proteinG: existing.proteinG ?? null,
+        carbsG: existing.carbsG ?? null,
+        fatG: existing.fatG ?? null,
+        fiberG: existing.fiberG ?? null,
+      };
+    }
+
+    const foodItemId = trimToNull(input.foodItemId ?? existing?.foodItemId ?? null);
+    const unit = trimToNull(input.unit ?? existing?.unit ?? null);
+    const quantity = mergeNumber(input.quantity, existing?.quantity);
+
+    if (!foodItemId) {
+      throw new TrackingValidationError("Select a food from the nutrition catalog");
+    }
+
+    if (!unit) {
+      throw new TrackingValidationError("Select a unit for the food quantity");
+    }
+
+    if (quantity === null || quantity <= 0) {
+      throw new TrackingValidationError("Quantity must be greater than zero");
+    }
+
+    const nutritionService = new NutritionService();
+
+    try {
+      const preview = nutritionService.preview(foodItemId, quantity, unit);
+
+      return {
+        ...metadata,
+        foodName: preview.foodItem.name,
+        servingSize: `${preview.quantity} ${preview.unitLabel}`,
+        foodItemId: preview.foodItem.id,
+        quantity: decimal(preview.quantity),
+        unit: preview.unit,
+        totalGrams: decimal(preview.totalGrams),
+        nutritionSource: preview.source,
+        isEstimated: preview.isEstimated,
+        calories: decimal(preview.nutrition.calories) ?? "0",
+        proteinG: decimal(preview.nutrition.proteinG),
+        carbsG: decimal(preview.nutrition.carbsG),
+        fatG: decimal(preview.nutrition.fatG),
+        fiberG: decimal(preview.nutrition.fiberG),
+      };
+    } catch (error) {
+      if (error instanceof NutritionError) {
+        throw new TrackingValidationError(error.message);
+      }
+
+      throw error;
+    }
   }
 
   private waterValues(

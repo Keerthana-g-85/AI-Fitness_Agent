@@ -543,6 +543,24 @@ export class FoodIntakeResponse {
   @Field(() => String, { nullable: true })
   servingSize?: string | null;
 
+  @Field(() => String, { nullable: true })
+  foodItemId?: string | null;
+
+  @Field(() => Float, { nullable: true })
+  quantity?: number | null;
+
+  @Field(() => String, { nullable: true })
+  unit?: string | null;
+
+  @Field(() => Float, { nullable: true })
+  totalGrams?: number | null;
+
+  @Field(() => String, { nullable: true })
+  nutritionSource?: string | null;
+
+  @Field(() => Boolean)
+  isEstimated!: boolean;
+
   @Field(() => Float)
   calories!: number;
 
@@ -560,6 +578,9 @@ export class FoodIntakeResponse {
 
   @Field(() => String)
   consumedOn!: string;
+
+  @Field(() => String, { nullable: true })
+  consumedTime?: string | null;
 
   @Field(() => String, { nullable: true })
   notes?: string | null;

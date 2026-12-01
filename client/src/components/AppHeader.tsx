@@ -14,6 +14,8 @@ import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
+import FitnessCenterOutlinedIcon from "@mui/icons-material/FitnessCenterOutlined";
+import RestaurantOutlinedIcon from "@mui/icons-material/RestaurantOutlined";
 import { useAuth } from "../context/AuthContext";
 
 const getInitials = (name: string): string =>
@@ -136,6 +138,26 @@ export const AppHeader = () => {
           >
             <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
               Tracking
+            </Box>
+          </Button>
+          <Button
+            component={RouterLink}
+            size="small"
+            startIcon={<RestaurantOutlinedIcon />}
+            to="/recommendations/food"
+          >
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+              Food AI
+            </Box>
+          </Button>
+          <Button
+            component={RouterLink}
+            size="small"
+            startIcon={<FitnessCenterOutlinedIcon />}
+            to="/recommendations/workout"
+          >
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+              Workout AI
             </Box>
           </Button>
           <Button

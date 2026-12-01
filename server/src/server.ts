@@ -7,6 +7,7 @@ import { expressMiddleware } from "@as-integrations/express5";
 import { buildSchema } from "type-graphql";
 import OnboardingResolver from "./Resolver/OnboardingResolver";
 import ProfileResolver from "./Resolver/ProfileResolver";
+import RecommendationResolver from "./Resolver/RecommendationResolver";
 import TrackingResolver from "./Resolver/TrackingResolver";
 import UserResolver from "./Resolver/UserResolver";
 import { getUserIdFromRequest } from "./auth";
@@ -20,7 +21,13 @@ const startServer = async (): Promise<void> => {
   await connection();
 
   const schema = await buildSchema({
-    resolvers: [UserResolver, OnboardingResolver, ProfileResolver, TrackingResolver],
+    resolvers: [
+      UserResolver,
+      OnboardingResolver,
+      ProfileResolver,
+      TrackingResolver,
+      RecommendationResolver,
+    ],
     validate: false,
   });
 

@@ -38,6 +38,24 @@ export default class FoodIntake {
   @Column({ name: "serving_size", type: "varchar", length: 100, nullable: true })
   servingSize?: string | null;
 
+  @Column({ name: "food_item_id", type: "varchar", length: 80, nullable: true })
+  foodItemId?: string | null;
+
+  @Column({ name: "quantity", type: "numeric", precision: 8, scale: 2, nullable: true })
+  quantity?: string | null;
+
+  @Column({ type: "varchar", length: 20, nullable: true })
+  unit?: string | null;
+
+  @Column({ name: "total_grams", type: "numeric", precision: 8, scale: 2, nullable: true })
+  totalGrams?: string | null;
+
+  @Column({ name: "nutrition_source", type: "varchar", length: 160, nullable: true })
+  nutritionSource?: string | null;
+
+  @Column({ name: "is_estimated", type: "boolean", nullable: false, default: false })
+  isEstimated = false;
+
   @Column({ name: "calories", type: "numeric", precision: 7, scale: 2, nullable: false })
   calories!: string;
 
@@ -55,6 +73,9 @@ export default class FoodIntake {
 
   @Column({ name: "consumed_on", type: "date", nullable: false })
   consumedOn!: string;
+
+  @Column({ name: "consumed_time", type: "varchar", length: 5, nullable: true })
+  consumedTime?: string | null;
 
   @Column({ type: "text", nullable: true })
   notes?: string | null;

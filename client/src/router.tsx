@@ -4,6 +4,8 @@ import { ProtectedRoute, PublicOnlyRoute } from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import DashboardPage from "./pages/Dashboard";
 import DailyTrackingPage from "./pages/tracking/DailyTrackingPage";
+import FoodRecommendationsPage from "./pages/recommendations/FoodRecommendationsPage";
+import WorkoutRecommendationsPage from "./pages/recommendations/WorkoutRecommendationsPage";
 import BodyMeasurementsPage from "./pages/measurements/BodyMeasurementsPage";
 import ProfileEditPage from "./pages/profile/ProfileEditPage";
 import LoginPage from "./pages/Login";
@@ -67,6 +69,14 @@ export const router = createBrowserRouter([
   {
     path: "/tracking",
     element: protect(<DailyTrackingPage />),
+  },
+  {
+    path: "/recommendations/food",
+    element: protect(<FoodRecommendationsPage />),
+  },
+  {
+    path: "/recommendations/workout",
+    element: protect(<WorkoutRecommendationsPage />),
   },
   {
     path: "/profile/measurements",

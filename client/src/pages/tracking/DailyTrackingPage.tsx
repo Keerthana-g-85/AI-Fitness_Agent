@@ -58,6 +58,7 @@ import type {
   WaterIntake,
   WorkoutSession,
 } from "../../types/tracking";
+import { formatMealType } from "../../types/tracking";
 
 type DeleteTarget =
   | { type: "food"; id: string; label: string }
@@ -400,10 +401,15 @@ const DailyTrackingPage = () => {
                                 <Box>
                                   <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
                                     <Typography sx={{ fontWeight: 700 }}>{food.foodName}</Typography>
-                                    <Chip label={capitalize(food.mealType)} size="small" />
-                                    {food.servingSize && (
+                                    <Chip label={formatMealType(food.mealType)} size="small" />
+                                    {food.quantity != null && food.unit && (
                                       <Typography color="text.secondary" variant="caption">
-                                        {food.servingSize}
+                                        {formatNumber(food.quantity)} {food.unit}
+                                      </Typography>
+                                    )}
+                                    {food.consumedTime && (
+                                      <Typography color="text.secondary" variant="caption">
+                                        {food.consumedTime}
                                       </Typography>
                                     )}
                                   </Stack>
@@ -412,6 +418,7 @@ const DailyTrackingPage = () => {
                                     {food.proteinG != null && ` · Protein ${formatNumber(food.proteinG, "g")}`}
                                     {food.carbsG != null && ` · Carbs ${formatNumber(food.carbsG, "g")}`}
                                     {food.fatG != null && ` · Fat ${formatNumber(food.fatG, "g")}`}
+                                    {food.fiberG != null && ` · Fibre ${formatNumber(food.fiberG, "g")}`}
                                   </Typography>
                                   {food.notes && (
                                     <Typography color="text.secondary" sx={{ mt: 0.5 }} variant="caption">
