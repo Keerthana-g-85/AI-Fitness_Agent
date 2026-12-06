@@ -237,7 +237,7 @@ const FoodRecommendationsPage = () => {
                 <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
                   <CircularProgress size={22} />
                   <Typography color="text.secondary">
-                    Reviewing your preferences and recent intake...
+                    Generating food recommendation...
                   </Typography>
                 </Stack>
               </Card>
